@@ -1,4 +1,4 @@
-const CACHE_NAME = "dierengeluiden-v1";
+const CACHE_NAME = "dierengeluiden-v2";
 
 const ASSETS = [
   "./",
@@ -58,6 +58,29 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isCode =
+    event.request.mode === "navigate" ||
+    /\.(html|css|js|webmanifest)$/.test(url.pathname) ||
+    url.pathname.endsWith("/");
+
+  if (isCode) {
+    // Network-first for app shell so updates appear immediately when online
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.status === 200 && resp.type === "basic") {
+            const clone = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for static media (photos & sounds)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

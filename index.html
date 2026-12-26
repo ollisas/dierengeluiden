@@ -74,11 +74,11 @@
         </span>
       </button>
 
-      <button id="btn-mode-peekaboo" class="mode-btn mode-peekaboo">
-        <span class="mode-icon-bubble">🫣</span>
+      <button id="btn-mode-numbers" class="mode-btn mode-numbers">
+        <span class="mode-icon-bubble">🔢</span>
         <span class="mode-text">
-          <strong>Kiekeboe!</strong>
-          <small>Wie zit er verstopt?</small>
+          <strong>Getallen 1–10</strong>
+          <small>Luister en tik het getal!</small>
         </span>
       </button>
     </section>
@@ -106,7 +106,7 @@
       </button>
     </header>
 
-    <!-- Prompt Area: switches between Big Sound Button (Raad het geluid) and Hiding Spot (Kiekeboe) -->
+    <!-- Prompt Area: switches between Animal Sound Button and Number Prompt Button -->
     <div class="game-stage" id="game-stage">
       <!-- Mode: Raad het geluid -->
       <div id="stage-guess" class="stage-panel">
@@ -117,27 +117,12 @@
         </button>
       </div>
 
-      <!-- Mode: Kiekeboe -->
-      <div id="stage-peekaboo" class="stage-panel hidden">
-        <button id="peekaboo-box" class="peekaboo-box" aria-label="Tik om het verstopte dier te horen">
-          <!-- Hidden animal revealed here -->
-          <div class="peekaboo-reveal">
-            <img id="peekaboo-animal-img" src="./assets/images/koe.jpg" alt="" />
-            <div class="peekaboo-banner" id="peekaboo-banner">Kiekeboe!</div>
-          </div>
-
-          <!-- Doors / Bushes cover -->
-          <div class="peekaboo-cover peekaboo-cover-left" aria-hidden="true">
-            <span class="cover-deco"></span>
-          </div>
-          <div class="peekaboo-cover peekaboo-cover-right" aria-hidden="true">
-            <span class="cover-deco"></span>
-          </div>
-
-          <!-- Floating sound notes while hidden -->
-          <div class="peekaboo-notes" aria-hidden="true">
-            <span>♪</span><span>♫</span><span>?</span>
-          </div>
+      <!-- Mode: Getallen 1-10 -->
+      <div id="stage-numbers" class="stage-panel hidden">
+        <button id="btn-number-speaker" class="big-speaker-btn numbers-speaker-btn" aria-label="Hoor het getal opnieuw">
+          <span class="speaker-waves" aria-hidden="true"></span>
+          <span class="speaker-emoji">🔢</span>
+          <span class="speaker-caption">Welk getal?</span>
         </button>
       </div>
     </div>
@@ -169,10 +154,11 @@
       <button id="btn-album-home" class="icon-pill-btn home-btn" aria-label="Terug naar start">
         <span class="btn-emoji">🏠</span>
       </button>
-      <h2 class="album-title">Tik op een dier!</h2>
+      <h2 class="album-title">Tik en luister!</h2>
       <div class="album-filter-tabs">
-        <button class="filter-tab active" data-filter="boerderij">🚜</button>
-        <button class="filter-tab" data-filter="dierentuin">🦁</button>
+        <button class="filter-tab active" data-filter="boerderij" aria-label="Boerderij">🚜</button>
+        <button class="filter-tab" data-filter="dierentuin" aria-label="Dierentuin">🦁</button>
+        <button class="filter-tab filter-tab-text" data-filter="getallen" aria-label="Getallen 1 tot 10">123</button>
       </div>
     </header>
     <div id="album-grid" class="album-grid"></div>
@@ -216,6 +202,17 @@
         </div>
         <label class="switch">
           <input type="checkbox" id="setting-labels" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Tel-stipjes bij getallen</strong>
+          <small>Toon tel-stipjes onder de cijfers 1–10 als hulp</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="setting-dots" checked />
           <span class="slider"></span>
         </label>
       </div>

@@ -4,11 +4,11 @@ Een vrolijk, kindvriendelijk Android-spelletje (PWA) met **echte dierenfoto's** 
 
 ## Wat zit erin?
 * **Raad het geluid:** Luister naar het echte dierengeluid en tik op de juiste foto (2, 3 of 4 keuzes).
-* **Kiekeboe!:** Een dier verstopt zich achter de schuurdeuren (Boerderij) of junglebladeren (Dierentuin). Raad wie het is en hij springt tevoorschijn!
+* **Getallen 1–10:** Luister naar het gesproken Nederlandse getal en tik op het juiste cijfer (met optionele tel-stipjes als hulp).
 * **Werelden:** 🚜 Boerderij (8 dieren), 🦁 Dierentuin (7 dieren) en 🌈 Alle dieren.
-* **Dieren-album (📖):** Vrij op dieren tikken om ze te horen en te leren kennen.
-* **Nederlands:** Nederlandse complimentjes en dierennamen, zachte feedback zonder fout-zoemer, confetti en sterren.
-* **Ouderslot (⚙️):** Houd het tandwiel 1 seconde ingedrukt om aantal plaatjes (2/3/4), stem en labels aan te passen.
+* **Album (📖):** Vrij op dieren of getallen (1–10) tikken om ze te horen en te leren kennen.
+* **Nederlands:** Nederlandse complimentjes, dierennamen en getallen, zachte feedback zonder fout-zoemer, confetti en sterren.
+* **Ouderslot (⚙️):** Houd het tandwiel 1 seconde ingedrukt om aantal plaatjes (2/3/4), stem, labels en tel-stipjes aan te passen.
 * **Werkt offline:** Eenmaal geopend werkt het spel ook zonder internet.
 
 ## Op je Samsung zetten via GitHub Pages

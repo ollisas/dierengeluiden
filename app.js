@@ -1,5 +1,5 @@
 /* ============================================================
-   Dierengeluiden — Spel-logica (Nederlands, Peuters/Kleuters)
+   Dierengeluiden & Getallen 1-10 — Spel-logica (Nederlands)
    ============================================================ */
 
 const ANIMALS = [
@@ -23,6 +23,19 @@ const ANIMALS = [
   { id: "papegaai", name: "Papegaai", article: "de", world: "dierentuin", soundWord: "Kraak!" },
 ];
 
+const NUMBERS = [
+  { id: 1, label: "1", spoken: "één", color: "#E53935", bg: "#FFEBEE" },
+  { id: 2, label: "2", spoken: "twee", color: "#FB8C00", bg: "#FFF3E0" },
+  { id: 3, label: "3", spoken: "drie", color: "#D4A000", bg: "#FFFBE0" },
+  { id: 4, label: "4", spoken: "vier", color: "#43A047", bg: "#E8F5E9" },
+  { id: 5, label: "5", spoken: "vijf", color: "#00897B", bg: "#E0F2F1" },
+  { id: 6, label: "6", spoken: "zes", color: "#1E88E5", bg: "#E3F2FD" },
+  { id: 7, label: "7", spoken: "zeven", color: "#5E35B1", bg: "#EDE7F6" },
+  { id: 8, label: "8", spoken: "acht", color: "#D81B60", bg: "#FCE4EC" },
+  { id: 9, label: "9", spoken: "negen", color: "#6D4C41", bg: "#EFEBE9" },
+  { id: 10, label: "10", spoken: "tien", color: "#00838F", bg: "#E0F7FA" },
+];
+
 const PRAISE_PHRASES = [
   "Goed zo!",
   "Knap hoor!",
@@ -39,15 +52,16 @@ const STORAGE_KEY = "dierengeluiden_prefs_v1";
 // ==================== STATE ====================
 const state = {
   world: "boerderij", // 'boerderij' | 'dierentuin' | 'alles'
-  mode: "guess", // 'guess' | 'peekaboo'
+  mode: "guess", // 'guess' | 'numbers'
   choiceCount: 3,
   voiceEnabled: true,
   showLabels: false,
+  showDots: true,
   totalStars: 0,
 
   // Active game round
   roundIndex: 0,
-  targetAnimal: null,
+  targetItem: null,
   lastTargetId: null,
   recentQueue: [],
   solvedInSet: [],
@@ -70,12 +84,10 @@ const el = {
   homeStars: $("#home-stars-count"),
   progressStars: $$("#progress-stars .p-star"),
   stageGuess: $("#stage-guess"),
-  stagePeekaboo: $("#stage-peekaboo"),
+  stageNumbers: $("#stage-numbers"),
   bigSpeaker: $("#btn-big-speaker"),
+  numberSpeaker: $("#btn-number-speaker"),
   replayTop: $("#btn-replay-sound"),
-  peekabooBox: $("#peekaboo-box"),
-  peekabooImg: $("#peekaboo-animal-img"),
-  peekabooBanner: $("#peekaboo-banner"),
   feedbackPill: $("#feedback-pill"),
   choicesGrid: $("#choices-grid"),
   albumGrid: $("#album-grid"),
@@ -87,6 +99,7 @@ const el = {
   holdRingProgress: $("#hold-ring-progress"),
   settingVoice: $("#setting-voice"),
   settingLabels: $("#setting-labels"),
+  settingDots: $("#setting-dots"),
   confettiCanvas: $("#confetti-canvas"),
 };
 
@@ -100,6 +113,7 @@ function loadPrefs() {
     if ([2, 3, 4].includes(saved.choiceCount)) state.choiceCount = saved.choiceCount;
     if (typeof saved.voiceEnabled === "boolean") state.voiceEnabled = saved.voiceEnabled;
     if (typeof saved.showLabels === "boolean") state.showLabels = saved.showLabels;
+    if (typeof saved.showDots === "boolean") state.showDots = saved.showDots;
     if (typeof saved.totalStars === "number" && saved.totalStars >= 0) state.totalStars = saved.totalStars;
   } catch (_) {}
 }
@@ -113,6 +127,7 @@ function savePrefs() {
         choiceCount: state.choiceCount,
         voiceEnabled: state.voiceEnabled,
         showLabels: state.showLabels,
+        showDots: state.showDots,
         totalStars: state.totalStars,
       })
     );
@@ -153,7 +168,6 @@ function pickDutchVoice() {
   if (!("speechSynthesis" in window)) return;
   const voices = window.speechSynthesis.getVoices();
   if (!voices || !voices.length) return;
-  // Prefer Google Nederlands / nl-NL female/natural voices
   dutchVoice =
     voices.find((v) => v.lang.toLowerCase() === "nl-nl" && /google|female|claire|xander|ellen|fiona|natural/i.test(v.name)) ||
     voices.find((v) => v.lang.toLowerCase() === "nl-nl") ||
@@ -166,6 +180,12 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = pickDutchVoice;
 }
 
+function setSpeakerPlaying(isPlaying) {
+  el.bigSpeaker.classList.toggle("playing", isPlaying && state.mode === "guess");
+  el.numberSpeaker.classList.toggle("playing", isPlaying && state.mode === "numbers");
+  el.replayTop.classList.toggle("playing", isPlaying);
+}
+
 function stopAllAudio() {
   if (currentAnimalAudio) {
     try {
@@ -174,8 +194,7 @@ function stopAllAudio() {
     } catch (_) {}
     currentAnimalAudio = null;
   }
-  el.bigSpeaker.classList.remove("playing");
-  el.replayTop.classList.remove("playing");
+  setSpeakerPlaying(false);
   if ("speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
@@ -189,19 +208,11 @@ function playAnimalSound(animalId, onEnd) {
 
   const audio = new Audio(`./assets/sounds/${animalId}.mp3`);
   currentAnimalAudio = audio;
-
-  el.bigSpeaker.classList.add("playing");
-  el.replayTop.classList.add("playing");
-  if (state.mode === "peekaboo" && !el.peekabooBox.classList.contains("revealed")) {
-    el.peekabooBox.classList.remove("wiggle");
-    void el.peekabooBox.offsetWidth;
-    el.peekabooBox.classList.add("wiggle");
-  }
+  setSpeakerPlaying(true);
 
   const cleanup = () => {
     if (currentAnimalAudio === audio) {
-      el.bigSpeaker.classList.remove("playing");
-      el.replayTop.classList.remove("playing");
+      setSpeakerPlaying(false);
       currentAnimalAudio = null;
     }
     if (onEnd) onEnd();
@@ -214,8 +225,9 @@ function playAnimalSound(animalId, onEnd) {
   });
 }
 
-function speakDutch(text, onEnd) {
-  if (!state.voiceEnabled || !("speechSynthesis" in window)) {
+function speakDutch(text, onEnd, options = {}) {
+  const { force = false, pulseSpeaker = false } = options;
+  if ((!state.voiceEnabled && !force) || !("speechSynthesis" in window)) {
     if (onEnd) schedule(onEnd, 350);
     return;
   }
@@ -225,25 +237,35 @@ function speakDutch(text, onEnd) {
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "nl-NL";
     if (dutchVoice) utter.voice = dutchVoice;
-    utter.rate = 0.94;
-    utter.pitch = 1.08;
+    utter.rate = 0.92;
+    utter.pitch = 1.06;
     utter.volume = 1.0;
+
+    if (pulseSpeaker) setSpeakerPlaying(true);
 
     let finished = false;
     const done = () => {
       if (finished) return;
       finished = true;
+      if (pulseSpeaker) setSpeakerPlaying(false);
       if (onEnd) onEnd();
     };
 
     utter.onend = done;
     utter.onerror = done;
-    // Safety fallback in case speechSynthesis hangs on some Android builds
     schedule(done, Math.max(1800, text.length * 95));
     window.speechSynthesis.speak(utter);
   } catch (_) {
+    if (pulseSpeaker) setSpeakerPlaying(false);
     if (onEnd) schedule(onEnd, 350);
   }
+}
+
+function playNumberPrompt(numObj, isReplay = false) {
+  stopAllAudio();
+  ensureAudioContext();
+  const phrase = isReplay ? numObj.spoken : `Waar is de ${numObj.spoken}?`;
+  speakDutch(phrase, null, { force: true, pulseSpeaker: true });
 }
 
 // Cheerful Web Audio xylophone / chimes (zero harsh sounds!)
@@ -265,7 +287,6 @@ function playTone(freq, startOffset, duration, gainVal = 0.16, type = "triangle"
 }
 
 function playSuccessJingle() {
-  // Happy C-E-G-C xylophone chord
   playTone(523.25, 0.0, 0.22, 0.16);
   playTone(659.25, 0.09, 0.22, 0.16);
   playTone(783.99, 0.18, 0.26, 0.18);
@@ -273,7 +294,6 @@ function playSuccessJingle() {
 }
 
 function playGentleBoing() {
-  // Soft, playful downward blip (friendly, never scary)
   playTone(360, 0.0, 0.16, 0.11, "sine");
   playTone(290, 0.12, 0.22, 0.1, "sine");
 }
@@ -357,9 +377,13 @@ function launchConfetti(count = 55) {
 }
 
 // ==================== HELPERS ====================
-function getPool(world = state.world) {
+function getAnimalPool(world = state.world) {
   if (world === "alles") return [...ANIMALS];
   return ANIMALS.filter((a) => a.world === world);
+}
+
+function getActivePool() {
+  return state.mode === "numbers" ? [...NUMBERS] : getAnimalPool();
 }
 
 function shuffle(arr) {
@@ -373,6 +397,10 @@ function shuffle(arr) {
 
 function animalFullName(animal) {
   return `${animal.article} ${animal.name.toLowerCase()}`;
+}
+
+function dotsMarkup(count) {
+  return `<div class="number-dots" aria-hidden="true">${'<span class="number-dot"></span>'.repeat(count)}</div>`;
 }
 
 function setWorld(world) {
@@ -423,20 +451,20 @@ function startGame(mode) {
   state.roundIndex = 0;
   state.solvedInSet = [];
   state.recentQueue = [];
+  state.lastTargetId = null;
   showScreen("game");
 
   el.stageGuess.classList.toggle("hidden", mode !== "guess");
-  el.stagePeekaboo.classList.toggle("hidden", mode !== "peekaboo");
+  el.stageNumbers.classList.toggle("hidden", mode !== "numbers");
 
   updateProgressStars();
   nextRound();
 }
 
 function pickNextTarget() {
-  const pool = getPool();
+  const pool = getActivePool();
   if (state.recentQueue.length === 0) {
     state.recentQueue = shuffle(pool);
-    // Avoid immediate repeat from previous round
     if (state.recentQueue.length > 1 && state.recentQueue[0].id === state.lastTargetId) {
       const first = state.recentQueue.shift();
       state.recentQueue.push(first);
@@ -453,53 +481,69 @@ function nextRound() {
   state.locked = false;
   showFeedback("");
 
-  const pool = getPool();
+  const pool = getActivePool();
   const target = pickNextTarget();
-  state.targetAnimal = target;
+  state.targetItem = target;
 
-  const distractors = shuffle(pool.filter((a) => a.id !== target.id)).slice(0, state.choiceCount - 1);
+  const distractors = shuffle(pool.filter((item) => item.id !== target.id)).slice(0, state.choiceCount - 1);
   const choices = shuffle([target, ...distractors]);
 
-  // Reset Kiekeboe box
-  el.peekabooBox.classList.remove("revealed", "wiggle");
-  el.peekabooImg.src = `./assets/images/${target.id}.jpg`;
-  el.peekabooImg.alt = target.name;
-  el.peekabooBanner.textContent = `Kiekeboe! ${target.name}!`;
-
-  // Render choice cards
   el.choicesGrid.className = `choices-grid choices-${choices.length}`;
   el.choicesGrid.innerHTML = "";
-  choices.forEach((animal) => {
-    const btn = document.createElement("button");
-    btn.className = "animal-card";
-    btn.dataset.id = animal.id;
-    btn.setAttribute("aria-label", animal.name);
-    btn.innerHTML = `
-      <div class="photo-frame">
-        <img src="./assets/images/${animal.id}.jpg" alt="${animal.name}" loading="eager" />
-      </div>
-      <span class="animal-name">${animal.name}</span>
-    `;
-    btn.addEventListener("click", () => handleChoice(animal, btn));
-    el.choicesGrid.appendChild(btn);
-  });
 
-  // Auto-play the target animal's sound after a brief calm pause
-  schedule(() => {
-    if (state.activeScreen !== "game") return;
-    playAnimalSound(target.id);
-  }, 320);
+  if (state.mode === "numbers") {
+    choices.forEach((numObj) => {
+      const btn = document.createElement("button");
+      btn.className = "number-card";
+      btn.dataset.id = String(numObj.id);
+      btn.style.setProperty("--num-color", numObj.color);
+      btn.style.setProperty("--num-bg", numObj.bg);
+      btn.setAttribute("aria-label", `Getal ${numObj.label}`);
+      btn.innerHTML = `
+        <div class="number-card-inner">
+          <span class="number-digit">${numObj.label}</span>
+          ${dotsMarkup(numObj.id)}
+        </div>
+      `;
+      btn.addEventListener("click", () => handleNumberChoice(numObj, btn));
+      el.choicesGrid.appendChild(btn);
+    });
+
+    schedule(() => {
+      if (state.activeScreen !== "game") return;
+      playNumberPrompt(target, false);
+    }, 260);
+  } else {
+    choices.forEach((animal) => {
+      const btn = document.createElement("button");
+      btn.className = "animal-card";
+      btn.dataset.id = animal.id;
+      btn.setAttribute("aria-label", animal.name);
+      btn.innerHTML = `
+        <div class="photo-frame">
+          <img src="./assets/images/${animal.id}.jpg" alt="${animal.name}" loading="eager" />
+        </div>
+        <span class="animal-name">${animal.name}</span>
+      `;
+      btn.addEventListener("click", () => handleAnimalChoice(animal, btn));
+      el.choicesGrid.appendChild(btn);
+    });
+
+    schedule(() => {
+      if (state.activeScreen !== "game") return;
+      playAnimalSound(target.id);
+    }, 320);
+  }
 }
 
-function handleChoice(chosen, cardEl) {
+function handleAnimalChoice(chosen, cardEl) {
   if (state.locked) return;
   ensureAudioContext();
 
-  const target = state.targetAnimal;
+  const target = state.targetItem;
   if (!target) return;
 
   if (chosen.id === target.id) {
-    // ===== CORRECT! =====
     state.locked = true;
     clearScheduled();
     stopAllAudio();
@@ -517,22 +561,12 @@ function handleChoice(chosen, cardEl) {
     el.homeStars.textContent = String(state.totalStars);
 
     const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
-
-    if (state.mode === "peekaboo") {
-      el.peekabooBox.classList.add("revealed");
-      showFeedback(`🎉 Kiekeboe! Dat is ${animalFullName(target)}!`, "good");
-    } else {
-      showFeedback(`🎉 ${praise} Dat is ${animalFullName(target)}!`, "good");
-    }
+    showFeedback(`🎉 ${praise} Dat is ${animalFullName(target)}!`, "good");
 
     playSuccessJingle();
     launchConfetti(60);
 
-    const spokenText =
-      state.mode === "peekaboo"
-        ? `Kiekeboe! ${praise} Dat is ${animalFullName(target)}!`
-        : `${praise} Dat is ${animalFullName(target)}!`;
-
+    const spokenText = `${praise} Dat is ${animalFullName(target)}!`;
     schedule(() => {
       if (state.activeScreen !== "game") return;
       speakDutch(spokenText, () => {
@@ -547,7 +581,6 @@ function handleChoice(chosen, cardEl) {
       });
     }, 420);
   } else {
-    // ===== TRY AGAIN (zachte feedback, geen straf!) =====
     state.locked = true;
     clearScheduled();
     stopAllAudio();
@@ -556,11 +589,7 @@ function handleChoice(chosen, cardEl) {
     playGentleBoing();
     showFeedback(`Dat is ${animalFullName(chosen)}! Luister nog eens...`, "try-again");
 
-    const promptText =
-      state.mode === "peekaboo"
-        ? `Dat is ${animalFullName(chosen)}. Wie zit er verstopt?`
-        : `Dat is ${animalFullName(chosen)}. Luister nog eens goed!`;
-
+    const promptText = `Dat is ${animalFullName(chosen)}. Luister nog eens goed!`;
     schedule(() => {
       if (state.activeScreen !== "game") return;
       speakDutch(promptText, () => {
@@ -572,27 +601,112 @@ function handleChoice(chosen, cardEl) {
   }
 }
 
+function handleNumberChoice(chosen, cardEl) {
+  if (state.locked) return;
+  ensureAudioContext();
+
+  const target = state.targetItem;
+  if (!target) return;
+
+  if (chosen.id === target.id) {
+    state.locked = true;
+    clearScheduled();
+    stopAllAudio();
+
+    cardEl.classList.add("correct");
+    $$("#choices-grid .number-card").forEach((c) => {
+      if (c !== cardEl) c.classList.add("dimmed");
+    });
+
+    state.roundIndex += 1;
+    state.totalStars += 1;
+    state.solvedInSet.push(target);
+    savePrefs();
+    updateProgressStars();
+    el.homeStars.textContent = String(state.totalStars);
+
+    const praise = PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+    showFeedback(`🎉 ${praise} Dat is de ${target.label}!`, "good");
+
+    playSuccessJingle();
+    launchConfetti(60);
+
+    const spokenText = `${praise} Dat is de ${target.spoken}!`;
+    schedule(() => {
+      if (state.activeScreen !== "game") return;
+      speakDutch(
+        spokenText,
+        () => {
+          schedule(() => {
+            if (state.activeScreen !== "game") return;
+            if (state.roundIndex >= ROUNDS_PER_SET) {
+              showCelebration();
+            } else {
+              nextRound();
+            }
+          }, 520);
+        },
+        { force: true }
+      );
+    }, 400);
+  } else {
+    state.locked = true;
+    clearScheduled();
+    stopAllAudio();
+
+    cardEl.classList.add("wrong");
+    playGentleBoing();
+    showFeedback(`Dat is de ${chosen.label}! Zoek nog eens...`, "try-again");
+
+    const promptText = `Dat is de ${chosen.spoken}. Zoek de ${target.spoken}!`;
+    schedule(() => {
+      if (state.activeScreen !== "game") return;
+      speakDutch(
+        promptText,
+        () => {
+          if (state.activeScreen !== "game") return;
+          state.locked = false;
+        },
+        { force: true, pulseSpeaker: true }
+      );
+    }, 260);
+  }
+}
+
 function showCelebration() {
   stopAllAudio();
   clearScheduled();
   el.celebrateAnimals.innerHTML = "";
-  state.solvedInSet.forEach((a) => {
-    const img = document.createElement("img");
-    img.src = `./assets/images/${a.id}.jpg`;
-    img.alt = a.name;
-    el.celebrateAnimals.appendChild(img);
-  });
-  el.celebrateSubtitle.textContent =
-    state.mode === "peekaboo"
-      ? "Je hebt alle 5 verstopte dieren gevonden!"
-      : "Je hebt alle 5 dierengeluiden geraden!";
+
+  if (state.mode === "numbers") {
+    state.solvedInSet.forEach((numObj) => {
+      const badge = document.createElement("span");
+      badge.className = "celebrate-num-badge";
+      badge.style.setProperty("--num-color", numObj.color);
+      badge.style.setProperty("--num-bg", numObj.bg);
+      badge.textContent = numObj.label;
+      el.celebrateAnimals.appendChild(badge);
+    });
+    el.celebrateSubtitle.textContent = "Je hebt alle 5 getallen geraden!";
+  } else {
+    state.solvedInSet.forEach((a) => {
+      const img = document.createElement("img");
+      img.src = `./assets/images/${a.id}.jpg`;
+      img.alt = a.name;
+      el.celebrateAnimals.appendChild(img);
+    });
+    el.celebrateSubtitle.textContent = "Je hebt alle 5 dierengeluiden geraden!";
+  }
+
   el.overlayCelebrate.classList.remove("hidden");
 
   playFanfare();
   launchConfetti(120);
   schedule(() => launchConfetti(80), 500);
   schedule(() => {
-    speakDutch("Hoera! Super knap gedaan! Wil je nog een keer spelen?");
+    speakDutch("Hoera! Super knap gedaan! Wil je nog een keer spelen?", null, {
+      force: state.mode === "numbers",
+    });
   }, 650);
 }
 
@@ -601,8 +715,40 @@ function renderAlbum(filterWorld = state.albumFilter) {
   state.albumFilter = filterWorld;
   $$(".filter-tab").forEach((t) => t.classList.toggle("active", t.dataset.filter === filterWorld));
 
-  const list = ANIMALS.filter((a) => a.world === filterWorld);
   el.albumGrid.innerHTML = "";
+
+  if (filterWorld === "getallen") {
+    NUMBERS.forEach((numObj) => {
+      const card = document.createElement("button");
+      card.className = "album-card";
+      card.style.setProperty("--num-color", numObj.color);
+      card.style.setProperty("--num-bg", numObj.bg);
+      card.innerHTML = `
+        <div class="album-number-tile">
+          <span class="number-digit">${numObj.label}</span>
+          ${dotsMarkup(numObj.id)}
+        </div>
+        <span>${numObj.spoken}</span>
+      `;
+      card.addEventListener("click", () => {
+        ensureAudioContext();
+        $$(".album-card").forEach((c) => c.classList.remove("playing"));
+        card.classList.add("playing");
+        playTone(460 + numObj.id * 45, 0, 0.14, 0.11, "triangle");
+        speakDutch(
+          numObj.spoken,
+          () => {
+            card.classList.remove("playing");
+          },
+          { force: true }
+        );
+      });
+      el.albumGrid.appendChild(card);
+    });
+    return;
+  }
+
+  const list = ANIMALS.filter((a) => a.world === filterWorld);
   list.forEach((animal) => {
     const card = document.createElement("button");
     card.className = "album-card";
@@ -624,7 +770,7 @@ function renderAlbum(filterWorld = state.albumFilter) {
   });
 }
 
-// ==================== PARENT LOCK (1.2s HOLD) ====================
+// ==================== PARENT LOCK (1.1s HOLD) ====================
 function setupParentLock() {
   const HOLD_MS = 1100;
   const CIRCUMFERENCE = 120;
@@ -668,11 +814,13 @@ function openSettings() {
   });
   el.settingVoice.checked = state.voiceEnabled;
   el.settingLabels.checked = state.showLabels;
+  el.settingDots.checked = state.showDots;
   el.overlaySettings.classList.remove("hidden");
 }
 
-function applyLabelSetting() {
+function applyDisplaySettings() {
   document.body.classList.toggle("show-labels", state.showLabels);
+  document.body.classList.toggle("hide-dots", !state.showDots);
 }
 
 // ==================== PRELOAD ASSETS ====================
@@ -696,7 +844,7 @@ function registerServiceWorker() {
 function init() {
   loadPrefs();
   setWorld(state.world);
-  applyLabelSetting();
+  applyDisplaySettings();
   el.homeStars.textContent = String(state.totalStars);
 
   // World selection
@@ -710,18 +858,22 @@ function init() {
 
   // Start modes
   $("#btn-mode-guess").addEventListener("click", () => startGame("guess"));
-  $("#btn-mode-peekaboo").addEventListener("click", () => startGame("peekaboo"));
+  $("#btn-mode-numbers").addEventListener("click", () => startGame("numbers"));
 
   // Game controls
   $("#btn-back-home").addEventListener("click", () => showScreen("home"));
 
   const replayCurrent = () => {
-    if (state.locked || !state.targetAnimal) return;
-    playAnimalSound(state.targetAnimal.id);
+    if (state.locked || !state.targetItem) return;
+    if (state.mode === "numbers") {
+      playNumberPrompt(state.targetItem, true);
+    } else {
+      playAnimalSound(state.targetItem.id);
+    }
   };
   el.bigSpeaker.addEventListener("click", replayCurrent);
+  el.numberSpeaker.addEventListener("click", replayCurrent);
   el.replayTop.addEventListener("click", replayCurrent);
-  el.peekabooBox.addEventListener("click", replayCurrent);
 
   // Celebration actions
   $("#btn-play-again").addEventListener("click", () => startGame(state.mode));
@@ -764,7 +916,13 @@ function init() {
 
   el.settingLabels.addEventListener("change", () => {
     state.showLabels = el.settingLabels.checked;
-    applyLabelSetting();
+    applyDisplaySettings();
+    savePrefs();
+  });
+
+  el.settingDots.addEventListener("change", () => {
+    state.showDots = el.settingDots.checked;
+    applyDisplaySettings();
     savePrefs();
   });
 

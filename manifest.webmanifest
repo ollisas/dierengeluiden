@@ -1,7 +1,7 @@
 {
   "name": "Dierengeluiden - Spelletje voor Peuters",
   "short_name": "Dierengeluiden",
-  "description": "Raad het dierengeluid en speel Kiekeboe met echte dierenfoto's en echte geluiden!",
+  "description": "Raad dierengeluiden en leer getallen van 1 tot 10 met echte dierenfoto's en geluiden!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
