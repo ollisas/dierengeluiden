@@ -1,14 +1,18 @@
-# Dierengeluiden 🐾
+# Dierenspel 🐾 (Voor 4 & 8 jaar!)
 
-Een vrolijk, kindvriendelijk Android-spelletje (PWA) met **echte dierenfoto's** en **echte dierengeluiden**, gemaakt voor kinderen van bijna 4 jaar.
+Een vrolijke gezins-PWA voor op je Samsung met **21 echte dierenfoto's**, **21 echte dierengeluiden**, **dierenweetjes** en **rekenspellen** — met een stand voor **🐣 Klein (4 jaar)** én **🚀 Groot (8 jaar)**, plus **👯 Samen spelen**!
 
 ## Wat zit erin?
-* **Raad het geluid:** Luister naar het echte dierengeluid en tik op de juiste foto (2, 3 of 4 keuzes).
-* **Getallen 1–10:** Luister naar het gesproken Nederlandse getal en tik op het juiste cijfer (met optionele tel-stipjes als hulp).
-* **Werelden:** 🚜 Boerderij (8 dieren), 🦁 Dierentuin (7 dieren) en 🌈 Alle dieren.
-* **Album (📖):** Vrij op dieren of getallen (1–10) tikken om ze te horen en te leren kennen.
-* **Nederlands:** Nederlandse complimentjes, dierennamen en getallen, zachte feedback zonder fout-zoemer, confetti en sterren.
-* **Ouderslot (⚙️):** Houd het tandwiel 1 seconde ingedrukt om aantal plaatjes (2/3/4), stem, labels en tel-stipjes aan te passen.
+* **🐣 Klein (4 jaar):**
+  * **🔊 Raad het geluid:** luister en tik op de juiste dierenfoto (2, 3 of 4 keuzes).
+  * **🔢 Getallen 1–10:** luister naar het Nederlandse getal en tik op het cijfer (met tel-stipjes).
+* **🚀 Groot (8 jaar):**
+  * **⚡ Geluiden-race (60 sec):** 6 dieren tegelijk, combo-streaks 🔥 en bewaarde highscore 🏆.
+  * **🧠 Dierenquiz & Weetjes:** 28 echte Nederlandse dierenvragen met een *Wist je dat...*-weetje na elke vraag!
+  * **➗ Reken-race (60 sec):** oefen **Tafels (1–10)**, **Plus & Min tot 100** of **Mix** op snelheid met highscore 🏆.
+* **👯 Samen spelen:** om de beurt (🐣 Klein raadt een dierengeluid, 🚀 Groot lost een quizvraag of som op) samen naar één schatkist!
+* **🏆 Dierenpaspoort (📖):** verzamel alle 21 dieren uit 🚜 Boerderij, 🦁 Dierentuin en 🌊 Oceaan & Wild, bekijk snelheid/grootte/geluid-statistieken en lees stoere weetjes.
+* **⚙️ Ouderslot:** houd het tandwiel 1 seconde ingedrukt voor instellingen.
 * **Werkt offline:** Eenmaal geopend werkt het spel ook zonder internet.
 
 ## Op je Samsung zetten via GitHub Pages

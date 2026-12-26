@@ -1,14 +1,15 @@
-const CACHE_NAME = "dierengeluiden-v2";
+const CACHE_NAME = "dierengeluiden-v3";
 
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./data.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
-  // Photos
+  // Photos (21)
   "./assets/images/koe.jpg",
   "./assets/images/hond.jpg",
   "./assets/images/kat.jpg",
@@ -24,7 +25,13 @@ const ASSETS = [
   "./assets/images/uil.jpg",
   "./assets/images/wolf.jpg",
   "./assets/images/papegaai.jpg",
-  // Sounds
+  "./assets/images/walvis.jpg",
+  "./assets/images/orka.jpg",
+  "./assets/images/pinguin.jpg",
+  "./assets/images/krokodil.jpg",
+  "./assets/images/adelaar.jpg",
+  "./assets/images/pauw.jpg",
+  // Sounds (21)
   "./assets/sounds/koe.mp3",
   "./assets/sounds/hond.mp3",
   "./assets/sounds/kat.mp3",
@@ -40,6 +47,12 @@ const ASSETS = [
   "./assets/sounds/uil.mp3",
   "./assets/sounds/wolf.mp3",
   "./assets/sounds/papegaai.mp3",
+  "./assets/sounds/walvis.mp3",
+  "./assets/sounds/orka.mp3",
+  "./assets/sounds/pinguin.mp3",
+  "./assets/sounds/krokodil.mp3",
+  "./assets/sounds/adelaar.mp3",
+  "./assets/sounds/pauw.mp3",
 ];
 
 self.addEventListener("install", (event) => {
@@ -65,7 +78,6 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith("/");
 
   if (isCode) {
-    // Network-first for app shell so updates appear immediately when online
     event.respondWith(
       fetch(event.request)
         .then((resp) => {
@@ -80,7 +92,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static media (photos & sounds)
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

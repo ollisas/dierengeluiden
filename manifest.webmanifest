@@ -1,7 +1,7 @@
 {
-  "name": "Dierengeluiden - Spelletje voor Peuters",
-  "short_name": "Dierengeluiden",
-  "description": "Raad dierengeluiden en leer getallen van 1 tot 10 met echte dierenfoto's en geluiden!",
+  "name": "Dierenspel - Geluiden, Quiz & Rekenen",
+  "short_name": "Dierenspel",
+  "description": "Gezinsspel voor 4 & 8 jaar: echte dierengeluiden, getallen 1-10, dierenquiz met weetjes, reken-race en samen spelen!",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

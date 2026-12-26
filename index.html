@@ -7,14 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Dierengeluiden</title>
+  <title>Dierengeluiden &amp; Gezinsspel</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="world-boerderij">
-  <!-- Confetti overlay -->
+<body class="world-boerderij tier-klein">
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- ==================== HOME SCREEN ==================== -->
@@ -25,10 +24,10 @@
         <span id="home-stars-count">0</span>
       </div>
 
-      <h1 class="app-title">Dierengeluiden</h1>
+      <h1 class="app-title">Dierenspel</h1>
 
       <div class="header-actions">
-        <button id="btn-open-album" class="icon-pill-btn album-btn" aria-label="Dieren bekijken">
+        <button id="btn-open-album" class="icon-pill-btn album-btn" aria-label="Dierenpaspoort en album">
           <span class="btn-emoji">📖</span>
         </button>
         <button id="btn-parent-lock" class="icon-pill-btn settings-btn" aria-label="Ouderinstellingen (ingedrukt houden)">
@@ -41,6 +40,17 @@
       </div>
     </header>
 
+    <!-- Age / Level Switcher: Klein (4) vs Groot (8) -->
+    <div class="tier-switcher" role="tablist" aria-label="Kies leeftijd">
+      <button id="btn-tier-klein" class="tier-btn active" data-tier="klein" role="tab" aria-selected="true">
+        🐣 Klein <span class="tier-age">(4 jaar)</span>
+      </button>
+      <button id="btn-tier-groot" class="tier-btn" data-tier="groot" role="tab" aria-selected="false">
+        🚀 Groot <span class="tier-age">(8 jaar)</span>
+      </button>
+    </div>
+
+    <!-- World Picker (4 werelden) -->
     <section class="world-picker" aria-label="Kies een wereld">
       <button class="world-card selected" data-world="boerderij" aria-pressed="true">
         <div class="world-photo-wrap">
@@ -56,16 +66,24 @@
         <span class="world-label">🦁 Dierentuin</span>
       </button>
 
+      <button class="world-card" data-world="oceaan" aria-pressed="false">
+        <div class="world-photo-wrap">
+          <img src="./assets/images/orka.jpg" alt="Oceaan en Wild" />
+        </div>
+        <span class="world-label">🌊 Oceaan</span>
+      </button>
+
       <button class="world-card" data-world="alles" aria-pressed="false">
         <div class="world-photo-wrap world-photo-split">
-          <img src="./assets/images/hond.jpg" alt="Boerderij en dierentuin" />
-          <img src="./assets/images/olifant.jpg" alt="" />
+          <img src="./assets/images/hond.jpg" alt="Alle dieren" />
+          <img src="./assets/images/walvis.jpg" alt="" />
         </div>
-        <span class="world-label">🌈 Alle dieren</span>
+        <span class="world-label">🌈 Alles</span>
       </button>
     </section>
 
-    <section class="mode-picker" aria-label="Kies een spelletje">
+    <!-- Mode Picker: Klein (4 jaar) -->
+    <section id="modes-klein" class="mode-picker" aria-label="Spelletjes voor 4 jaar">
       <button id="btn-mode-guess" class="mode-btn mode-guess">
         <span class="mode-icon-bubble">🔊</span>
         <span class="mode-text">
@@ -81,24 +99,69 @@
           <small>Luister en tik het getal!</small>
         </span>
       </button>
+
+      <button id="btn-mode-coop-klein" class="mode-btn mode-coop mode-span-2">
+        <span class="mode-icon-bubble">👯</span>
+        <span class="mode-text">
+          <strong>Samen spelen!</strong>
+          <small>Om de beurt: 🐣 Klein + 🚀 Groot voor één schatkist!</small>
+        </span>
+      </button>
     </section>
 
-    <p class="parent-hint" id="parent-hint">Houd ⚙️ even ingedrukt voor instellingen</p>
+    <!-- Mode Picker: Groot (8 jaar) -->
+    <section id="modes-groot" class="mode-picker hidden" aria-label="Spelletjes voor 8 jaar">
+      <button id="btn-mode-race" class="mode-btn mode-race">
+        <span class="mode-icon-bubble">⚡</span>
+        <span class="mode-text">
+          <strong>Geluiden-race</strong>
+          <small>60 sec · 6 dieren · <span id="hs-race">Record: 0</span></small>
+        </span>
+      </button>
+
+      <button id="btn-mode-quiz" class="mode-btn mode-quiz">
+        <span class="mode-icon-bubble">🧠</span>
+        <span class="mode-text">
+          <strong>Dierenquiz &amp; Weetjes</strong>
+          <small>10 vragen · <span id="hs-quiz">Record: 0/10</span></small>
+        </span>
+      </button>
+
+      <button id="btn-mode-math" class="mode-btn mode-math">
+        <span class="mode-icon-bubble">➗</span>
+        <span class="mode-text">
+          <strong>Reken-race</strong>
+          <small>Tafels &amp; +/− · <span id="hs-math">Record: 0</span></small>
+        </span>
+      </button>
+
+      <button id="btn-mode-coop-groot" class="mode-btn mode-coop">
+        <span class="mode-icon-bubble">👯</span>
+        <span class="mode-text">
+          <strong>Samen spelen!</strong>
+          <small>🐣 Klein + 🚀 Groot samen</small>
+        </span>
+      </button>
+    </section>
+
+    <p class="parent-hint">🏆 Verzameld: <strong id="home-collected-count">0 / 21</strong> dieren · Houd ⚙️ vast voor opties</p>
   </main>
 
-  <!-- ==================== GAME SCREEN (GUESS & PEEKABOO) ==================== -->
+  <!-- ==================== GAME SCREEN (ALL MODES) ==================== -->
   <section id="screen-game" class="screen" aria-label="Spelscherm">
     <header class="game-header">
       <button id="btn-back-home" class="icon-pill-btn home-btn" aria-label="Terug naar start">
         <span class="btn-emoji">🏠</span>
       </button>
 
-      <div class="progress-stars" id="progress-stars" aria-label="Voortgang">
-        <span class="p-star">☆</span>
-        <span class="p-star">☆</span>
-        <span class="p-star">☆</span>
-        <span class="p-star">☆</span>
-        <span class="p-star">☆</span>
+      <!-- Progress Stars (Klein & Coop) -->
+      <div class="progress-stars" id="progress-stars" aria-label="Voortgang"></div>
+
+      <!-- Timer & Score HUD (Groot: Race, Quiz, Math) -->
+      <div class="hud-bar hidden" id="hud-bar">
+        <span class="hud-pill hud-timer" id="hud-timer">⏱️ 60</span>
+        <span class="hud-pill hud-score" id="hud-score">🏆 0</span>
+        <span class="hud-pill hud-streak hidden" id="hud-streak">🔥 0</span>
       </div>
 
       <button id="btn-replay-sound" class="icon-pill-btn replay-btn-top" aria-label="Geluid nog een keer horen">
@@ -106,18 +169,21 @@
       </button>
     </header>
 
-    <!-- Prompt Area: switches between Animal Sound Button and Number Prompt Button -->
+    <!-- Co-op Turn Banner -->
+    <div id="coop-turn-banner" class="coop-banner hidden"></div>
+
+    <!-- Prompt Area -->
     <div class="game-stage" id="game-stage">
-      <!-- Mode: Raad het geluid -->
+      <!-- Mode: Animal Sound (Klein & Groot Race) -->
       <div id="stage-guess" class="stage-panel">
         <button id="btn-big-speaker" class="big-speaker-btn" aria-label="Speel dierengeluid opnieuw">
           <span class="speaker-waves" aria-hidden="true"></span>
           <span class="speaker-emoji">🔊</span>
-          <span class="speaker-caption">Luister!</span>
+          <span class="speaker-caption" id="speaker-caption">Luister!</span>
         </button>
       </div>
 
-      <!-- Mode: Getallen 1-10 -->
+      <!-- Mode: Numbers 1-10 (Klein) -->
       <div id="stage-numbers" class="stage-panel hidden">
         <button id="btn-number-speaker" class="big-speaker-btn numbers-speaker-btn" aria-label="Hoor het getal opnieuw">
           <span class="speaker-waves" aria-hidden="true"></span>
@@ -125,21 +191,49 @@
           <span class="speaker-caption">Welk getal?</span>
         </button>
       </div>
+
+      <!-- Mode: Animal Quiz (Groot & Coop Groot) -->
+      <div id="stage-quiz" class="stage-panel hidden">
+        <div class="quiz-question-card">
+          <span class="quiz-badge" id="quiz-progress-badge">Vraag 1 / 10</span>
+          <h2 id="quiz-question-text">Welk dier heeft 4 magen?</h2>
+        </div>
+      </div>
+
+      <!-- Mode: Math Race (Groot & Coop Groot) -->
+      <div id="stage-math" class="stage-panel hidden">
+        <div class="math-prompt-card">
+          <div class="math-mode-pills" id="math-mode-pills">
+            <button class="math-pill active" data-math="tafels">✖️ Tafels</button>
+            <button class="math-pill" data-math="plusmin">➕➖ Tot 100</button>
+            <button class="math-pill" data-math="mix">🎲 Mix</button>
+          </div>
+          <div class="math-equation" id="math-equation">7 × 8 = ?</div>
+        </div>
+      </div>
     </div>
 
-    <!-- Feedback speech bubble (optional visual support) -->
+    <!-- Feedback Pill -->
     <div id="feedback-pill" class="feedback-pill hidden" aria-live="polite"></div>
 
+    <!-- Quiz Fact Card (appears after answering a quiz question) -->
+    <div id="quiz-fact-box" class="quiz-fact-box hidden">
+      <div class="fact-header" id="fact-header">💡 Wist je dat...</div>
+      <p id="fact-text"></p>
+      <button id="btn-quiz-next" class="primary-big-btn quiz-next-btn">Volgende vraag →</button>
+    </div>
+
     <!-- Choice Cards Grid -->
-    <div id="choices-grid" class="choices-grid choices-3" role="group" aria-label="Kies het juiste dier"></div>
+    <div id="choices-grid" class="choices-grid choices-3" role="group" aria-label="Kies het juiste antwoord"></div>
   </section>
 
-  <!-- ==================== CELEBRATION OVERLAY (5 STARS) ==================== -->
-  <div id="overlay-celebrate" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Feestje">
+  <!-- ==================== CELEBRATION / RESULTS OVERLAY ==================== -->
+  <div id="overlay-celebrate" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Resultaat">
     <div class="celebrate-card">
-      <div class="celebrate-stars">⭐⭐⭐⭐⭐</div>
-      <h2>Hoera! Super knap!</h2>
+      <div class="celebrate-stars" id="celebrate-stars">⭐⭐⭐⭐⭐</div>
+      <h2 id="celebrate-title">Hoera! Super knap!</h2>
       <p id="celebrate-subtitle">Je hebt 5 dieren geraden!</p>
+      <div class="celebrate-record hidden" id="celebrate-record"></div>
       <div class="celebrate-animals" id="celebrate-animals"></div>
       <div class="celebrate-actions">
         <button id="btn-play-again" class="primary-big-btn">🎉 Nog een keer!</button>
@@ -148,21 +242,67 @@
     </div>
   </div>
 
-  <!-- ==================== ALBUM SCREEN (VRIJ ONTDEKKEN) ==================== -->
-  <section id="screen-album" class="screen" aria-label="Dieren bekijken">
+  <!-- ==================== ALBUM & DIERENPASPOORT SCREEN ==================== -->
+  <section id="screen-album" class="screen" aria-label="Dierenpaspoort en album">
     <header class="game-header">
       <button id="btn-album-home" class="icon-pill-btn home-btn" aria-label="Terug naar start">
         <span class="btn-emoji">🏠</span>
       </button>
-      <h2 class="album-title">Tik en luister!</h2>
+      <div class="album-heading">
+        <h2 class="album-title" id="album-title">Dierenpaspoort</h2>
+        <small id="album-progress-text">0 / 21 verzameld</small>
+      </div>
       <div class="album-filter-tabs">
         <button class="filter-tab active" data-filter="boerderij" aria-label="Boerderij">🚜</button>
         <button class="filter-tab" data-filter="dierentuin" aria-label="Dierentuin">🦁</button>
+        <button class="filter-tab" data-filter="oceaan" aria-label="Oceaan en Wild">🌊</button>
         <button class="filter-tab filter-tab-text" data-filter="getallen" aria-label="Getallen 1 tot 10">123</button>
       </div>
     </header>
     <div id="album-grid" class="album-grid"></div>
   </section>
+
+  <!-- ==================== PASSPORT DETAIL MODAL (GROOT) ==================== -->
+  <div id="overlay-passport" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Dierenpaspoort kaart">
+    <div class="passport-card">
+      <button id="btn-close-passport" class="close-x-btn passport-close" aria-label="Sluiten">✕</button>
+      <div class="passport-photo-wrap">
+        <img id="passport-img" src="./assets/images/leeuw.jpg" alt="" />
+        <span class="passport-badge" id="passport-collected-badge">⭐ Verzameld</span>
+      </div>
+      <div class="passport-body">
+        <div class="passport-title-row">
+          <div>
+            <h2 id="passport-name">Leeuw</h2>
+            <span class="passport-habitat" id="passport-habitat">Savanne</span>
+          </div>
+          <button id="btn-passport-sound" class="icon-pill-btn replay-btn-top" aria-label="Hoor dierengeluid">
+            <span class="btn-emoji">🔊</span>
+          </button>
+        </div>
+
+        <div class="passport-stats">
+          <div class="stat-row">
+            <span>⚡ Snelheid</span>
+            <div class="stat-bar"><div id="stat-speed"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>📏 Grootte</span>
+            <div class="stat-bar"><div id="stat-size"></div></div>
+          </div>
+          <div class="stat-row">
+            <span>🔊 Geluid</span>
+            <div class="stat-bar"><div id="stat-volume"></div></div>
+          </div>
+        </div>
+
+        <div class="passport-fact">
+          <strong>💡 Wist je dat...</strong>
+          <p id="passport-fact-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== PARENT SETTINGS MODAL ==================== -->
   <div id="overlay-settings" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Ouderinstellingen">
@@ -174,8 +314,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <strong>Aantal plaatjes</strong>
-          <small>Hoeveel keuzes per ronde (3 is ideaal voor bijna 4 jaar)</small>
+          <strong>Aantal plaatjes (🐣 Klein)</strong>
+          <small>Keuzes per ronde voor de jongste (3 is ideaal)</small>
         </div>
         <div class="segmented-control" id="setting-choices">
           <button data-val="2">2</button>
@@ -198,7 +338,7 @@
       <div class="setting-row">
         <div class="setting-info">
           <strong>Dierennamen tonen</strong>
-          <small>Naam onder het plaatje (handig bij voorlezen)</small>
+          <small>Naam onder het plaatje in 🐣 Klein</small>
         </div>
         <label class="switch">
           <input type="checkbox" id="setting-labels" />
@@ -208,8 +348,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <strong>Tel-stipjes bij getallen</strong>
-          <small>Toon tel-stipjes onder de cijfers 1–10 als hulp</small>
+          <strong>Tel-stipjes bij getallen (1–10)</strong>
+          <small>Toon tel-stipjes onder de cijfers als hulp</small>
         </div>
         <label class="switch">
           <input type="checkbox" id="setting-dots" checked />
@@ -219,8 +359,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <strong>Sterretjes resetten</strong>
-          <small>Zet de totale sterrenteller weer op 0</small>
+          <strong>Scores &amp; sterren resetten</strong>
+          <small>Zet sterren, records en verzameling weer op 0</small>
         </div>
         <button id="btn-reset-stars" class="danger-small-btn">Reset</button>
       </div>
@@ -231,6 +371,7 @@
     </div>
   </div>
 
+  <script src="./data.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

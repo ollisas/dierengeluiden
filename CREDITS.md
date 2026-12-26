@@ -18,6 +18,12 @@ Alle gebruikte foto's en geluiden zijn afkomstig van **Wikimedia Commons** (Publ
 * **Uil:** `Strix aluco 3 (Martin Mecnarowski).jpg`
 * **Wolf:** `Eurasian wolf 2.jpg`
 * **Papegaai:** `Scarlet macaw (Ara macao cyanopterus) Copan.jpg`
+* **Walvis:** `Humpback whale breaching off Cabo San Lucas.jpg`
+* **Orka:** `Killerwhales jumping.jpg`
+* **Pinguïn:** `Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg`
+* **Krokodil:** `American Alligator.jpg`
+* **Adelaar:** `Bald eagle about to fly in Alaska (2016).jpg`
+* **Pauw:** `Peacock on tree (52077240794).jpg`
 
 ## Dierengeluiden (Wikimedia Commons)
 * **Koe:** `File:Mudchute cow 1.ogg` (CC BY-SA 3.0)
@@ -35,3 +41,9 @@ Alle gebruikte foto's en geluiden zijn afkomstig van **Wikimedia Commons** (Publ
 * **Uil:** `File:CARABO Strix Aluco231130 0180 MIX.01.wav` (CC BY-SA 4.0)
 * **Wolf:** `File:11wolf.wav` (CC BY 4.0)
 * **Papegaai:** `File:Ara militaris - Military Macaw XC250486.mp3` (CC BY-SA 4.0)
+* **Walvis:** `File:Humpback whale moo.ogg` (Public domain)
+* **Orka:** `File:Killer whale simple.ogg` (Public domain)
+* **Pinguïn:** `File:Little Penguin (Eudyptula minor).ogg` (CC BY 3.0)
+* **Krokodil:** `File:Alligatorbellowedit.ogg` (Public domain)
+* **Adelaar:** `File:Bald Eagle Yellowstone National Park.ogg` (Public domain)
+* **Pauw:** `File:Peacock2.ogg` (CC BY-SA 3.0)
