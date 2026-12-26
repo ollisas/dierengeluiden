@@ -1,0 +1,72 @@
+const CACHE_NAME = "dierengeluiden-v1";
+
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./manifest.webmanifest",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+  // Photos
+  "./assets/images/koe.jpg",
+  "./assets/images/hond.jpg",
+  "./assets/images/kat.jpg",
+  "./assets/images/schaap.jpg",
+  "./assets/images/paard.jpg",
+  "./assets/images/varken.jpg",
+  "./assets/images/eend.jpg",
+  "./assets/images/haan.jpg",
+  "./assets/images/leeuw.jpg",
+  "./assets/images/olifant.jpg",
+  "./assets/images/aap.jpg",
+  "./assets/images/kikker.jpg",
+  "./assets/images/uil.jpg",
+  "./assets/images/wolf.jpg",
+  "./assets/images/papegaai.jpg",
+  // Sounds
+  "./assets/sounds/koe.mp3",
+  "./assets/sounds/hond.mp3",
+  "./assets/sounds/kat.mp3",
+  "./assets/sounds/schaap.mp3",
+  "./assets/sounds/paard.mp3",
+  "./assets/sounds/varken.mp3",
+  "./assets/sounds/eend.mp3",
+  "./assets/sounds/haan.mp3",
+  "./assets/sounds/leeuw.mp3",
+  "./assets/sounds/olifant.mp3",
+  "./assets/sounds/aap.mp3",
+  "./assets/sounds/kikker.mp3",
+  "./assets/sounds/uil.mp3",
+  "./assets/sounds/wolf.mp3",
+  "./assets/sounds/papegaai.mp3",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((resp) => {
+        if (!resp || resp.status !== 200 || resp.type !== "basic") return resp;
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        return resp;
+      });
+    })
+  );
+});
